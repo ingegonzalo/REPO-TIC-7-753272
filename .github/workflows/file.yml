@@ -1,19 +1,30 @@
-name: Run Docker Container
-on: [push]
+name: Run NGINX Container
+
+on:
+  push:
+    branches: [ "main" ]
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-    run-container:
-        runs-on: ubuntu-latest
-        
-        container:
-            image: node:18
+  nginx-test:
+    runs-on: ubuntu-latest
 
-        steps:
-            - name: Clone repository
-              uses: actions/checkout@v4
+    container:
+      image: nginx:latest
 
-            - name: Run app.js
-              run: node app.js
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Copiar index.html a NGINX
+        run: cp index.html /usr/share/nginx/html/index.html
+
+      - name: Verificar contenido servido
+        run: |
+          apt update
+          apt install -y curl
+          nginx
+          sleep 2
+          curl http://localhost
